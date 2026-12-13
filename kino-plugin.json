@@ -1,8 +1,8 @@
 {
   "id": "cinehdplus",
   "name": "CineHD Plus",
-  "version": "0.5.14",
-  "apiVersion": 30,
+  "version": "0.5.15",
+  "apiVersion": 31,
   "entry": "plugin.js",
   "icon": "icon.png",
   "description": "Películas y series en español latino o castellano de cinehdplus.org: sección propia, géneros, populares, mejor valoradas, búsqueda y varios servidores por título.",
@@ -200,6 +200,9 @@
   },
   "signature": {
     "authorKey": "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    "value": "93cd029779f06e12d55b8736e86f9d1b9c3bb63ffecb1728d9447d646bfbac3000f66799cbc158246ea7429e77529e093f3484a345aca4aa8d88249082c2da01"
-  }
+    "value": "f6c2ef27ba04a7170b368378471093011c756c66309ceb89aa28b2d89bd3429761560f6f5a38d89457b2b2300aa2212265f626cdf41a7570e296ec21cb08980b"
+  },
+  "bundles": [
+    "xuper-plugin/kino-plugin-kino-resolver"
+  ]
 }
