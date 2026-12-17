@@ -56,3 +56,14 @@ test("the four pages of the chain: inputs, form action, final base64 link and mi
   assert.equal(finalLink("nothing"), null);
   assert.equal(fixHost("https://hglink.to/e/q"), "https://vibuxer.com/e/q");
 });
+
+test("parseTitle reads the IMDb and TMDB ids the page links, with the TMDB kind", () => {
+  const html = `<h2 class="text-xl font-bold"> Dulce destino <span>(2026)</span></h2><a href="https://www.imdb.com/title/tt38884617" target="_blank">IMDb</a><a href="https://www.themoviedb.org/movie/1559982">TMDB</a>`;
+  const p = parseTitle(html);
+  assert.deepEqual(p.ids, { tmdb: 1559982, imdb: "tt38884617" });
+  assert.equal(p.tmdbKind, "movie");
+  const s = parseTitle(`<h2 class="text-xl font-bold"> Stick <span>(2026)</span></h2><a href="https://www.themoviedb.org/tv/248830">TMDB</a>`);
+  assert.deepEqual(s.ids, { tmdb: 248830 });
+  assert.equal(s.tmdbKind, "series");
+  assert.deepEqual(parseTitle(`<h2 class="text-xl font-bold"> X <span>(2026)</span></h2>`).ids, {});
+});

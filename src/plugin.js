@@ -97,10 +97,18 @@ async function cached(key, fn) {
 const fold = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const hash36 = (s) => { let h = 5381; for (const ch of String(s)) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0; return h.toString(36); };
 
+const idsKey = (kind, id) => "i:" + (kind === "movie" ? "m" : "s") + id;
+/** The TMDB/IMDb ids a title page showed earlier (remembered by `titlePage`); the lists carry none. */
+function knownIds(kind, id) {
+  try { const raw = kino.storage.get(idsKey(kind, id)); const o = raw ? JSON.parse(raw) : null; return o && typeof o === "object" ? o : null; } catch (_) { return null; }
+}
+
 function toItem(card, genreName) {
   const item = { id: "ch-" + card.id, ref: (card.kind === "movie" ? "m:" : "s:") + card.id + ":" + card.slug, title: card.title, kind: card.kind };
   if (card.poster) item.poster = card.poster;
   if (card.year) item.year = String(card.year);
+  const ids = knownIds(card.kind, card.id);
+  if (ids && (ids.tmdb || ids.imdb)) item.ids = ids;
   if (card.rating) item.rating = card.rating;
   if (card.quality) { item.quality = card.quality.slice(0, 20); item.badges = [card.quality]; }
   if (card.lang === "lat") item.lang = "es-419"; else if (card.lang === "cast") item.lang = "es-ES";
@@ -236,7 +244,12 @@ export async function categories() {
 /** `{ id, slug }` of a ref with the given prefix ("m", "s" or "e"), or null. A slug may be percent-encoded: the site names
  *  the episodes of an Asian series by their original title (`e:283327:%ed%91%b8...-1x1`), so `%` and either case are allowed. */
 const partsOf = (ref, prefix) => { const m = new RegExp(`^${prefix}:(\\d+):([A-Za-z0-9%._-]+)$`).exec(String(ref || "")); return m ? { id: m[1], slug: m[2] } : null; };
-const titlePage = (kind, id, slug) => cached("p:" + kind + id, async () => parseTitle(await getPage(`${SITE}/${kind === "movie" ? "pelicula" : "series-tv"}-${id}/${slug}/`)));
+const titlePage = (kind, id, slug) => cached("p:" + kind + id, async () => {
+  const p = parseTitle(await getPage(`${SITE}/${kind === "movie" ? "pelicula" : "series-tv"}-${id}/${slug}/`));
+  if (p && p.tmdbKind && p.tmdbKind !== kind) delete p.ids.tmdb; // a TMDB id of the other kind is worse than none
+  if (p && (p.ids.tmdb || p.ids.imdb)) { try { kino.storage.set(idsKey(kind, id), JSON.stringify(p.ids), { ttlMs: 30 * 24 * 3600 * 1000 }); } catch (_) { /* a full storage only costs a refetch */ } }
+  return p;
+});
 
 /** A movie's own page: synopsis, genres, year and the picture, from the site. */
 export async function details(ref) {

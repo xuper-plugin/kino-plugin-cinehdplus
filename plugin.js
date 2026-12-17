@@ -147,7 +147,12 @@ function parseTitle(html) {
     }
     if (eps.length && !seasons.some((s) => s.season === season)) seasons.push({ season, episodes: eps });
   }
+  const imdb = (/imdb\.com\/title\/(tt\d{7,10})/.exec(h) || [])[1];
+  const tm = /themoviedb\.org\/(movie|tv)\/(\d+)/.exec(h);
+  const ids = { ...tm && Number(tm[2]) > 0 ? { tmdb: Number(tm[2]) } : {}, ...imdb ? { imdb } : {} };
   return {
+    ids,
+    tmdbKind: tm ? tm[1] === "movie" ? "movie" : "series" : "",
     title,
     original: original ? text(original) : "",
     overview: meta(h, "og:description"),
@@ -210,7 +215,7 @@ function cardOf(item) {
   if (item.badges) out.badges = item.badges;
   if (item.rating !== void 0) out.rating = item.rating;
   if (item.year !== void 0) out.year = item.year;
-  if (item.ids && item.ids.tmdb) out.ids = { tmdb: item.ids.tmdb };
+  if (item.ids && (item.ids.tmdb || item.ids.imdb)) out.ids = { ...item.ids.tmdb ? { tmdb: item.ids.tmdb } : {}, ...item.ids.imdb ? { imdb: item.ids.imdb } : {} };
   if (item.lang) out.lang = item.lang;
   if (item.adult === true) out.adult = true;
   return out;
@@ -1327,10 +1332,22 @@ async function cached(key, fn) {
   }
   return v;
 }
+var idsKey = (kind, id) => "i:" + (kind === "movie" ? "m" : "s") + id;
+function knownIds(kind, id) {
+  try {
+    const raw = kino.storage.get(idsKey(kind, id));
+    const o = raw ? JSON.parse(raw) : null;
+    return o && typeof o === "object" ? o : null;
+  } catch (_) {
+    return null;
+  }
+}
 function toItem(card, genreName) {
   const item = { id: "ch-" + card.id, ref: (card.kind === "movie" ? "m:" : "s:") + card.id + ":" + card.slug, title: card.title, kind: card.kind };
   if (card.poster) item.poster = card.poster;
   if (card.year) item.year = String(card.year);
+  const ids = knownIds(card.kind, card.id);
+  if (ids && (ids.tmdb || ids.imdb)) item.ids = ids;
   if (card.rating) item.rating = card.rating;
   if (card.quality) {
     item.quality = card.quality.slice(0, 20);
@@ -1466,7 +1483,17 @@ var partsOf = (ref, prefix) => {
   const m = new RegExp(`^${prefix}:(\\d+):([A-Za-z0-9%._-]+)$`).exec(String(ref || ""));
   return m ? { id: m[1], slug: m[2] } : null;
 };
-var titlePage = (kind, id, slug) => cached("p:" + kind + id, async () => parseTitle(await getPage(`${SITE}/${kind === "movie" ? "pelicula" : "series-tv"}-${id}/${slug}/`)));
+var titlePage = (kind, id, slug) => cached("p:" + kind + id, async () => {
+  const p = parseTitle(await getPage(`${SITE}/${kind === "movie" ? "pelicula" : "series-tv"}-${id}/${slug}/`));
+  if (p && p.tmdbKind && p.tmdbKind !== kind) delete p.ids.tmdb;
+  if (p && (p.ids.tmdb || p.ids.imdb)) {
+    try {
+      kino.storage.set(idsKey(kind, id), JSON.stringify(p.ids), { ttlMs: 30 * 24 * 3600 * 1e3 });
+    } catch (_) {
+    }
+  }
+  return p;
+});
 async function details(ref) {
   const x = partsOf(ref, "m");
   if (!x) return null;

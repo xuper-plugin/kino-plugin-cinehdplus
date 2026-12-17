@@ -121,8 +121,12 @@ export function parseTitle(html) {
     }
     if (eps.length && !seasons.some((s) => s.season === season)) seasons.push({ season, episodes: eps });
   }
+  // The page links its own IMDb and TMDB entries; the TMDB path says movie or tv, so a caller can tell a kind mismatch.
+  const imdb = (/imdb\.com\/title\/(tt\d{7,10})/.exec(h) || [])[1];
+  const tm = /themoviedb\.org\/(movie|tv)\/(\d+)/.exec(h);
+  const ids = { ...(tm && Number(tm[2]) > 0 ? { tmdb: Number(tm[2]) } : {}), ...(imdb ? { imdb } : {}) };
   return {
-    title, original: original ? text(original) : "", overview: meta(h, "og:description"), year: t ? Number(t[2]) : undefined, genres, poster: pic ? posterOf(pic[1]) : meta(h, "og:image"), seasons,
+    ids, tmdbKind: tm ? (tm[1] === "movie" ? "movie" : "series") : "", title, original: original ? text(original) : "", overview: meta(h, "og:description"), year: t ? Number(t[2]) : undefined, genres, poster: pic ? posterOf(pic[1]) : meta(h, "og:image"), seasons,
   };
 }
 

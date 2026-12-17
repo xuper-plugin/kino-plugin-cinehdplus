@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.16
+
+- Titles carry their TMDB/IMDb ids (read from the title page the first time it is opened, then kept) and the year
+
 ## 0.5.14
 
 - The catalog door also lists a series' episodes, for the author's other plugins (std 1.10.1)
