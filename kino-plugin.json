@@ -1,7 +1,7 @@
 {
   "id": "cinehdplus",
   "name": "CineHD Plus",
-  "version": "0.5.16",
+  "version": "0.6.0",
   "apiVersion": 31,
   "entry": "plugin.js",
   "icon": "icon.png",
@@ -200,7 +200,7 @@
   },
   "signature": {
     "authorKey": "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    "value": "7e128bc4bbb0293c473cbbd11d783318b97b2ee993ca24a80551204531947eec60cc61f4b441668d08a1bae6ff16a3705a46094c664bccdf13d05b4cde6bf102"
+    "value": "3d2f2e034dbceef67cfce2344306f3ca98f9388a9a65361ef62fe9760444c2ea8bb64057ea3d749b2a12d0f1a5b3cc9599a0a53df41df617a8d7a930afec7e00"
   },
   "bundles": [
     "xuper-plugin/kino-plugin-kino-resolver"
