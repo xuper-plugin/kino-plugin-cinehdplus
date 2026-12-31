@@ -9,18 +9,21 @@ el diseño actual del sitio.
 
 ## Instalar
 
-En Kino: **Ajustes ▸ Plugins ▸ Agregar**, y pega:
+En Kino: **Plugins ▸ Agregar plugins ▸ +** (en la TV, **Ajustes ▸ Plugins ▸ +**), y pega:
 
 ```
 xuper-plugin/kino-plugin-cinehdplus
 ```
+
+Necesita el plugin **Kino Resolver** (`xuper-plugin/kino-plugin-kino-resolver`), que abre los servidores de video: mientras falte,
+la pantalla muestra el botón para instalarlo y no reproduce nada.
 
 Kino pide tres permisos en rojo: *abrir páginas web ocultas para encontrar el video*, *reproducir video desde cualquier servidor que indique* y *conectarse a cualquier servidor público* (solo https, nunca tu red local).
 Hacen falta para VOE, que arma su dirección con JavaScript, y para las direcciones de video que cambian de dominio.
 
 ## Qué trae
 
-- **Una sección propia** («CineHD Plus») con cuatro pestañas —*Novedades*, *Películas*, *Series* y *Géneros*— y un destacado.
+- **Una pantalla propia** (se abre desde el botón **Plugins**) con cuatro pestañas —*Novedades*, *Películas*, *Series* y *Géneros*— y un destacado.
 - **Inicio** con películas y series recientes, populares y mejor valoradas.
 - **Categorías**: 19 géneros, cada uno con su lista por páginas.
 - **Búsqueda** (también dentro de Películas o Series), **ficha** con sinopsis, géneros y año, **temporadas y episodios** con su imagen, y **descarga**.
@@ -30,14 +33,8 @@ Hacen falta para VOE, que arma su dirección con JavaScript, y para las direccio
 ## Servidores
 
 Cada botón de reproductor pasa por cuatro páginas pequeñas de la API del propio sitio (`api.cinehdplus.org`, y `fotise.com`) hasta dar la dirección
-del servidor. Kino abre primero el idioma que elijas y deja los demás en el menú **Servidor**:
-
-| Servidor | Cómo se abre |
-| --- | --- |
-| MixDrop y StreamTape | peticiones normales, sin navegador |
-| StreamWish y VidHide | peticiones normales (StreamWish por `vibuxer.com`) |
-| VOE | el navegador oculto de Kino (`kino.browser`), una sola página por título |
-| Veev y StreamPlay | no se usan (no tienen lector) |
+del servidor (MixDrop, StreamTape, StreamWish, VidHide, VOE y otros). La abre Kino Resolver y, si no puede, Kino lo intenta en un navegador
+oculto. Se prueba primero el idioma que elijas y los demás quedan en el menú **Servidor**.
 
 ## Límites
 
